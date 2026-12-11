@@ -17,6 +17,7 @@ Built for and tuned on an RTX 5080 (16 GB), Ryzen 5 5600X and 32 GB of RAM. Wind
 | `scripts/install-task.ps1` | Runs the gateway at logon and restarts it if it fails |
 | `scripts/allow-lan.ps1` | Firewall rules that open the port to your LAN only |
 | `benchmarks/` | The scripts behind the numbers below |
+| `open-cascade/` | Voice calls in the browser ([open-cascade](https://github.com/egotv/open-cascade) in WSL2, using Qwen4 through the gateway), with a ~1.9 s reply gap. See [its README](open-cascade/README.md) |
 | `examples/` | Strata profile for the optional coding model |
 | `third_party/strata/` | `winjob.py` from Strata (MIT), which ties engine processes to the gateway |
 
