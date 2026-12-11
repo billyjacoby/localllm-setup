@@ -1,0 +1,15 @@
+{
+  "api_key": "CHANGE_ME",
+  "listen": [
+    "127.0.0.1"
+  ],
+  "port": 8080,
+  "apollo_logs": "C:\\Program Files\\Apollo\\config\\logs",
+  "basalt": {
+    "runtime": "C:\\llm\\basalt-v0.7.1-windows-x64",
+    "model": "C:\\llm\\Qwen4-35B-A3B-NVFP4.basalt"
+  },
+  "strata": null,
+  "llama_cpp": null,
+  "aliases": {}
+}

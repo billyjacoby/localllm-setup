@@ -1,0 +1,6 @@
+config.json
+extra-game-processes.txt
+*.log
+*.log.*
+.venv/
+__pycache__/

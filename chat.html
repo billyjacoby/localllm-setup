@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Local models</title><style>*{box-sizing:border-box}body{font:16px/1.55 "Segoe UI",sans-serif;color:#192e37;background:#f5f6f2;max-width:52rem;margin:4vh auto;padding:1.2rem}h1{font-size:2rem}label{display:block;margin:.8rem 0}input,select,textarea,button{font:inherit;padding:.6rem;border:1px solid #98aaa8;border-radius:.4rem}input,textarea{width:100%}button{background:#215b50;color:white;cursor:pointer}article{white-space:pre-wrap;padding:.8rem 0;border-bottom:1px solid #ccd6d0;overflow-wrap:anywhere}small{color:#445c55}</style><h1>Local models</h1><p id="status">Checking PC availability…</p><label>Model <select id="model"></select></label><label><input id="quick" type="checkbox" style="width:auto"> Quick reply <small>(skip thinking and ask for a concise answer)</small></label><label>LAN API key<input type="password" id="key" autocomplete="off"></label><section id="history" aria-live="polite"></section><form><label>Message<textarea required id="prompt" rows="4"></textarea></label><button id="send">Send</button> <button type="button" id="clear">New chat</button></form><p id="result" role="status"></p><script>
+const el = id => document.getElementById(id);
+let turns = [];
+
+function line(role, content = '') {
+  const article = document.createElement('article');
+  const label = document.createElement('strong');
+  label.textContent = role + '\n';
+  const text = document.createTextNode(content);
+  article.append(label, text);
+  el('history').append(article);
+  return text;
+}
+
+fetch('/health').then(r => r.json()).then(state => {
+  el('model').replaceChildren(...state.models.map(id => new Option(id, id, false, id === state.default_model)));
+}).catch(() => {});
+
+async function status() {
+  try {
+    const state = await (await fetch('/health')).json();
+    el('status').textContent = state.finishing_turn ? 'Game detected · finishing the current reply'
+      : state.gaming ? 'Paused for gaming'
+      : state.backend ? 'Available · ' + state.backend : 'Available · models load on request';
+  } catch { el('status').textContent = 'PC unreachable'; }
+}
+status();
+setInterval(status, 5000);
+
+el('clear').onclick = () => {
+  turns = [];
+  el('history').replaceChildren();
+  el('result').textContent = '';
+};
+
+async function readReply(body, onText) {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  try {
+    while (true) {
+      const {value, done} = await reader.read();
+      buffer += decoder.decode(value, {stream: !done});
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      if (done && buffer) lines.push(buffer);
+      for (const raw of lines) {
+        if (!raw.startsWith('data:')) continue;
+        const data = raw.slice(5).trim();
+        if (!data) continue;
+        if (data === '[DONE]') return;
+        const event = JSON.parse(data);
+        if (event.error) throw Error(event.error.message || 'Model error.');
+        const delta = event.choices?.[0]?.delta;
+        if (delta?.content) onText(delta.content);
+        else if (delta?.reasoning_content) el('result').textContent = 'Thinking…';
+      }
+      if (done) throw Error('The reply was interrupted. You can retry your message.');
+    }
+  } finally { reader.releaseLock(); }
+}
+
+function chatRequest(model, messages, quick) {
+  const request = {model, messages, max_tokens:2048, stream:true};
+  if (quick) {
+    request.messages = [{role:'system', content:'Answer directly and concisely. Include details when the user asks for them.'}, ...messages];
+    request.chat_template_kwargs = {enable_thinking:false};
+    if (model.startsWith('qwen')) request.reasoning_effort = 'none';
+  }
+  return request;
+}
+
+document.querySelector('form').onsubmit = async event => {
+  event.preventDefault();
+  const prompt = el('prompt').value.trim();
+  if (!prompt) return;
+  const controls = ['send', 'clear', 'model', 'prompt', 'quick'];
+  controls.forEach(id => el(id).disabled = true);
+  el('result').textContent = 'Waiting for the model…';
+  let answer = '';
+  let output;
+  try {
+    const messages = [...turns, {role:'user', content:prompt}];
+    const response = await fetch('/v1/chat/completions', {
+      method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + el('key').value},
+      body:JSON.stringify(chatRequest(el('model').value, messages, el('quick').checked))
+    });
+    if (!response.ok) throw Error(await response.text());
+    await readReply(response.body, part => {
+      if (!output) { line('You', prompt); output = line('Assistant'); }
+      answer += part;
+      output.appendData(part);
+      el('result').textContent = '';
+    });
+    if (!answer) throw Error('The model returned an empty answer.');
+    turns = [...messages, {role:'assistant', content:answer}];
+    el('prompt').value = '';
+  } catch (err) { el('result').textContent = err.message; }
+  finally { controls.forEach(id => el(id).disabled = false); status(); }
+};
+</script></html>

@@ -1,0 +1,47 @@
+{
+  "exe": "C:\\llm\\Strata\\engine-feed\\engine\\0.1.70-windows-x86_64-cuda-cuda13\\strata.exe",
+  "args": [
+    "--pack",
+    "C:\\llm\\strata-data\\packs\\coder-iq1_m",
+    "--native",
+    "C:\\llm\\strata-data\\models\\coder-IQ1_M\\Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf",
+    "--ple-gguf",
+    "C:\\llm\\strata-data\\models\\coder-IQ1_M\\Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00002-of-00002.gguf",
+    "--expert-profile",
+    "C:\\llm\\Strata\\terminal\\data\\expert-profile-coder.bin",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "auto:4096",
+    "--spec",
+    "4",
+    "--spec-min-p",
+    "0.5",
+    "--mtp",
+    "C:\\llm\\strata-data\\mtp\\rt",
+    "--max-context",
+    "262144",
+    "--kv",
+    "int8",
+    "--vram-reserve-mib",
+    "1536",
+    "--mmap-experts"
+  ],
+  "cwd": "C:\\llm\\Strata\\terminal",
+  "tokenizer": "C:\\llm\\strata-data\\packs\\coder-iq1_m\\tokenizer",
+  "model_name": "qwen3.8-flash-next-coder-iq1_m",
+  "log": "C:\\llm\\Strata\\terminal\\strata-coder-iq1_m.log",
+  "lib_dirs": [
+    "C:\\llm\\Strata\\terminal\\.venv\\Lib\\site-packages\\nvidia\\cu13\\bin\\x86_64"
+  ],
+  "port": 8080,
+  "host": "127.0.0.1",
+  "api_key": "SAME_AS_CONFIG_JSON",
+  "gpu": 0,
+  "gpus_asked": true,
+  "open_browser": false,
+  "reasoning_effort": "low",
+  "env": {
+    "STRATA_FILE_RELEASE": "1"
+  }
+}

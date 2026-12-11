@@ -1,0 +1,10 @@
+aiohttp==3.14.5
+nvidia-ml-py==13.615.71
+psutil==7.2.2
+pywin32==312
+winrt-runtime==4.2.0
+winrt-Windows.Data.Xml.Dom==4!10.0.28000.2957
+winrt-Windows.Foundation==4!10.0.28000.2957
+winrt-Windows.Foundation.Collections==4!10.0.28000.2957
+winrt-Windows.Storage.Streams==4!10.0.28000.2957
+winrt-Windows.UI.Notifications==4!10.0.28000.2957
