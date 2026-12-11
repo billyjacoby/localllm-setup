@@ -29,7 +29,7 @@ The gateway checks once a second for:
 - a running Steam app
 - programs in the usual Steam, Xbox, Epic, GOG, Riot and Ubisoft game folders, and games Windows itself has recorded
 - process names listed in `extra-game-processes.txt` (optional, one per line, next to `gateway.py`)
-- a Moonlight client connected to Apollo, read from Apollo's newest log
+- a Moonlight client connected to Apollo, read from Apollo's newest log. A stream counts as over at `CLIENT DISCONNECTED` or at `Session ended`. A stream closed from the PC side (for example MoonDeck quitting the app) logs only `Session ended`, and before this was handled game mode stayed on until the next stream.
 
 When it finds one:
 

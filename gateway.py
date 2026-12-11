@@ -112,7 +112,11 @@ def streaming():
             tail = f.read()
     except (OSError, ValueError):
         return False
-    return tail.rfind(b"CLIENT CONNECTED") > tail.rfind(b"CLIENT DISCONNECTED")
+    # A stream ended from the host side (MoonDeck closing the app) logs "Session ended" without "CLIENT DISCONNECTED",
+    # so count either as the end (2026-12-11: game mode stayed on for a day after such a stream).
+    start = max(tail.rfind(b"CLIENT CONNECTED"), tail.rfind(b"New streaming session started"))
+    end = max(tail.rfind(b"CLIENT DISCONNECTED"), tail.rfind(b"Session ended"))
+    return start > end
 
 
 def playing(known):
