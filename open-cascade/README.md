@@ -79,7 +79,14 @@ open-cascade's own numbers: 1.83 s on an A100, 2.02 s on a Mac Studio; GPT-Live 
    `openai-compatible` voice as a hosted service; here it is the local Kokoro server (Apache-2.0). Read the notice
    yourself before setting it. The default `MODEL_EXTRA_BODY` turns thinking off, which Basalt accepts.
 
-3. Start it: `~/oc-extras/supervise.sh` (first start downloads ~4 GB of Python packages and models). Open
+3. Start it from Windows, so a hidden `wsl.exe` keeps the distro running (WSL stops an Ubuntu distro, background
+   processes included, soon after its last `wsl.exe` exits, so `nohup ... &` inside WSL does not survive):
+
+   ```powershell
+   Start-Process wsl.exe -WindowStyle Hidden -ArgumentList '-d Ubuntu-24.04 -- bash -c "exec ~/oc-extras/supervise.sh >> ~/oc-extras/supervise.log 2>&1"'
+   ```
+
+   To stop it, end that `wsl.exe` or run `wsl --shutdown`. The first start downloads ~4 GB of Python packages and models. Open
    `http://127.0.0.1:8090` in a browser on the PC, type who should answer, press Call. Headphones help.
 
 4. Check it: `~/open-cascade/.venv/bin/python ~/oc-extras/call_test.py` makes a scripted 4-line call and prints the
